@@ -1,4 +1,4 @@
 Boti|Ozi|SV 58/2026|1
 Gerr|Gerro|SV 59/2026|2
-Luffy|Monkey D.|PK 1/0001|5
-Troja|Fa lo|FA 01/8888|4
+Luffy|Monkey D.|PK 1/0001|4
+Troja|Fa lo|SV 123/1230|4

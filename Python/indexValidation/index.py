@@ -3,12 +3,17 @@ from tabulate import tabulate
 studenti = []
 
 def ime_provera(string):
-    ime = input(f"{string}: ")
+    greska = False
     while True:
-        if ime[0].isalpha() and ime[0].isupper():
-            return ime.strip()
-        print(f"Greska. Unesite {string} u ispravnom oblik, treba biti slovo i prvi VELIKI")
+        if greska:
+            print( f"Greska. Unesite {string} u ispravnom oblik, treba biti slovo i prvi VELIKI")
         ime = input(f"{string}: ")
+        if len(ime) < 1:
+            greska = True
+            continue
+        elif ime[0].isalpha() and ime[0].isupper():
+            return ime.strip()
+        greska = True  # az atiras miatt kimaradt ez, figyelj oda kovinek
 
 def unique_index(ind):
     global studenti
@@ -28,7 +33,7 @@ def index_provera(*unos):
         if len(index)<9:
             greska = True
             continue
-        elif (not index[0:2].isalpha()) and (not index[0:2].isupper()):
+        elif (not index[0:2].isalpha()) or (not index[0:2].isupper()):  # mert and-el Sv - atmegy a rostan, kell or, hogyha egyik is igaz
             greska = True
             continue
         elif not index[2].isspace():
@@ -84,22 +89,24 @@ def unos():
             "godina" : godina_studija
         }
         studenti.append(student)
-        ans = input("Da li zelis da nastavis? (Ne -> x) >>")
-        if ans == "x" or ans == "X":
-            break
+        # ans = input("Da li zelis da nastavis? (Ne -> x) >>") - ne treba zbog meni
+        # if ans == "x" or ans == "X":
+        break   # break azert kell hogy ne vegtelensegig vigyunk be adatot
 
-    print_list_dict(studenti)
+    # print_list_dict(studenti) - ne treba ovo zbog konzolni meni
 
 def cuva():
     with open("studenti.txt", "w") as file:
         for i in range(len(studenti)):
             txt = print_student(studenti, i)
             file.write(txt)
+    print("\nUspesno smo cuvali podatke")
 
 def ispis_sve():
     global studenti
     headers = ["Ime","Prezime","Index","Godina"]
     data = []
+    print("\n")
     for i in range(len(studenti)):
         dt = [studenti[i]["ime"],studenti[i]["prezime"],studenti[i]["index"],studenti[i]["godina"]]
         data.append(dt)
@@ -138,6 +145,7 @@ def ispis_index():
     headers = ["Ime","Prezime","Index","Godina"]
     row = [studenti[specific_ind]["ime"],studenti[specific_ind]["prezime"],studenti[specific_ind]["index"],studenti[specific_ind]["godina"]]
     # vagy itt kell lista jel, vagy felette amikor deklaralod, akkor kell dupla [[]]
+    print("\n")
     print(tabulate([row], headers=headers, tablefmt="orgtbl"))
 
 def delete_element(ind):
@@ -149,6 +157,8 @@ def delete_element(ind):
 
 def brisi():
     global studenti
+    if len(studenti) == 0:      # nincs ertelme hogy ureset toroljuk, ki maradt
+        return
     greska = False
     print("***** Brisanje studenta *****")
     while True:
@@ -164,16 +174,72 @@ def brisi():
             greska = True
             continue
         delete_element(delete_ind)
-        print(f"Student sa brojem indeksa {ind} je uspešno obrisan.")
-        break
+        print(f"Student sa brojem indeksa {ind} je uspešno obrisan.\n")
+        return
+
+def novi_podataka(i):
+    global studenti
+    studenti[i].update({
+        "ime": ime_provera("Ime"),
+        "prezime": ime_provera("Prezime"),
+        "godina": godina_provera(),
+    })
+
+def izmena():
+    global studenti
+    if len(studenti) == 0:      # nincs ertelme hogy ureset toroljuk, ki maradt
+        return
+    greska = False
+    ind = ""
+    print("***** Izmena studenta *****")
+    while True:
+        if greska:
+            print("Greska. Pokusaj ponovo.")
+        ind = index_provera()
+
+        if unique_index(ind):
+            greska = True
+            continue
+        index = get_specific_index(ind)
+        novi_podataka(index)
+        print(f"Student sa brojem indeksa {ind} je uspešno izmenjen.")
+        return
+
+def menu():
+    while True:
+        ans = input("""
+        ***** Menu *****
+        1) Unos podataka
+        2) Ispisi sve studenti
+        3) Ispisi jedan studenta po indeksu
+        4) Brisi jedan studenta po indeksu
+        5) Izmena podaci jedan studenta po indeksu
+        6) Cuvaj sve podatki u txt datoteka
+        X) Izlazak programa
+        ----------------------------------------------
+        >>""")
+
+        if ans == "x" or ans == "X":
+            print("\nUspesno smo izasli iz programa.")
+            return
+        match ans:
+            case "1":
+                unos()
+            case "2":
+                ispis_sve()
+            case "3":
+                ispis_index()
+            case "4":
+                brisi()
+            case "5":
+                izmena()
+            case "6":
+                cuva()
 
 if __name__ == '__main__':
     # na kovinek atgondolhatod hogy van e ertelme annak ha egyszer belepsz akkor ki is tudjal lepni, de ebben nem vagyok biztos hogy kell
     # mert kolokvijumon sem lesz tul sok idod es lehet erre nem nagyon kell kiterni feltetlenul
-    unos()
-    ispis_sve()
-    ispis_index()
-    brisi()
-    ispis_sve()
-    ispis_index()
-    cuva()
+    # jol erezted, hogy a file beolvasas hianyzik, mert sok munkat sporolna, es kell is, csak nem ertelmezted jol
+    # ucitavanje = beolvasas, majd ezt implementald es akkor kesz lesz
+
+    menu()
