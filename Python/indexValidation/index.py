@@ -2,6 +2,23 @@ from tabulate import tabulate
 
 studenti = []
 
+def read():
+    global studenti
+    studenti = []
+    with open("studenti.txt", "r") as file:
+        for line in file:
+            stud = line.strip()
+            if stud == "":
+                continue
+            stud = stud.split("|")
+            student ={
+                "ime": stud[0],
+                "prezime": stud[1],
+                "index": stud[2],
+                "godina": stud[3],
+            }
+            studenti.append(student)
+
 def ime_provera(string):
     greska = False
     while True:
@@ -214,14 +231,10 @@ def menu():
         3) Ispisi jedan studenta po indeksu
         4) Brisi jedan studenta po indeksu
         5) Izmena podaci jedan studenta po indeksu
-        6) Cuvaj sve podatki u txt datoteka
-        X) Izlazak programa
+        X) Izlazak programa (Cuvamo podaci)
         ----------------------------------------------
         >>""")
 
-        if ans == "x" or ans == "X":
-            print("\nUspesno smo izasli iz programa.")
-            return
         match ans:
             case "1":
                 unos()
@@ -233,8 +246,12 @@ def menu():
                 brisi()
             case "5":
                 izmena()
-            case "6":
+            case "x"|"X":
                 cuva()
+                print("\nUspesno smo izasli iz programa.")
+                return
+            case _:
+                print("Pogresan input, nemamo ovaj opcio.")
 
 if __name__ == '__main__':
     # na kovinek atgondolhatod hogy van e ertelme annak ha egyszer belepsz akkor ki is tudjal lepni, de ebben nem vagyok biztos hogy kell
@@ -242,4 +259,5 @@ if __name__ == '__main__':
     # jol erezted, hogy a file beolvasas hianyzik, mert sok munkat sporolna, es kell is, csak nem ertelmezted jol
     # ucitavanje = beolvasas, majd ezt implementald es akkor kesz lesz
 
+    read()
     menu()
