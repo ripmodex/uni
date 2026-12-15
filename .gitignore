@@ -3,3 +3,17 @@ Python/**/venv/
 Python/**/__pycache__/
 pycharm/
 repo.txt
+/.idea/.gitignore
+/Python/priprema/library/input_utils.py
+/Python/priprema/students/input_utils.py
+/Python/priprema/library/main.py
+/Python/priprema/students/main.py
+/.idea/misc.xml
+/.idea/modules.xml
+/.idea/inspectionProfiles/profiles_settings.xml
+/Python/priprema/library/repository.py
+/Python/priprema/students/repository.py
+/Python/priprema/students/files/students.txt
+/Python/priprema/students/files/test.txt
+/.idea/uni.iml
+/.idea/vcs.xml
