@@ -1,0 +1,9 @@
+1|Brašno|200|g
+1|Jaja|2|komad
+1|Mleko|300|ml
+2|Krompir|500|g
+2|Luk|1|komad
+2|Mleveno meso|300|g
+3|Brašno|120|g
+3|Čokolada|150|g
+3|Šećer|100|g
