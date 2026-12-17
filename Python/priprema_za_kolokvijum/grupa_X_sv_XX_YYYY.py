@@ -20,11 +20,6 @@ def read_trening(filename="treninzi.txt"):
             }
             trening.append(tren)
 
-# def is_empty(lista):
-#     if len(lista) == 0:
-#         return True
-#     return False
-
 def unos_ime(prompt=""):
     name = input(f"Unesite {prompt}: ")
     return name
@@ -68,14 +63,13 @@ def unos_trening():
     }
     trening.append(tren)
 
-def save_trening(filename="treninzi.txt"):
-    global trening
+def save_trening(lista, filename="treninzi.txt"):
     with open(filename, "w", encoding="utf-8") as file:
-        for elem in trening:
+        for elem in lista:
             txt = f"{elem["ime"]}|{elem["datum"].strftime("%d.%m.%Y.")}|{elem["vrsta"]}|{elem["min"]}|{elem["kcal"]}\n"
             file.write(txt)
 
-trening_header = f"{"Clan":<20}{"Datum":<14}{"Vrsta":<10}{"Min":<8}{"Kcal":<6}"
+trening_header = f"{"Clan":<20}{"Datum":<14}{"Vrsta":<10}{"Min":>8}{"Kcal":>10}"
 
 def print_header(header):
     print(header)
@@ -85,7 +79,7 @@ def print_list():
     global trening
     print_header(trening_header)
     for elem in trening:
-        print(f"{elem["ime"].capitalize():<20}{elem["datum"].strftime("%d.%m.%Y."):<14}{elem["vrsta"].capitalize():<10}{elem["min"]:<8}{elem["kcal"]:.1f}")
+        print(f"{elem["ime"].capitalize():<20}{elem["datum"].strftime("%d.%m.%Y."):<14}{elem["vrsta"].capitalize():<10}{elem["min"]:>8}{elem["kcal"]:>10.1f}")
 
 def statistika_clan():
     global trening
@@ -109,6 +103,36 @@ def statistika_clan():
     Prosecno kcal: {sum_kcal/counter}
     """)
 
+def pretrag():
+    global trening
+    mesec = 0
+    while True:
+        try:
+            mesec = int(input("Uneti mesec: "))
+            if not 1 <= mesec <=12:
+                raise IndexError("Greska, 1 <= mesec <= 12")
+            break
+        except ValueError:
+            print("Greska, mesec treba biti celo broj")
+            continue
+        except IndexError as e:
+            print(e)
+    vrsta = unos_ime("vrsta")
+    matches = sorted(set([elem["ime"] for elem in trening if (elem["datum"].month == mesec and elem["vrsta"].lower() == vrsta.lower())]))
+    # trening = matches -> kell meg ez, de most nem akkartam hogy elmenjenek a kezdo adatok
+
+    # sorted az abc sorrend miatt, set azert hogy mindenbol egy legyen - halmaz/skup
+    print("Clanovi")
+    print("="*10)
+    for elem in matches:
+        print (elem)
+
+def delete():
+    global trening
+    minut = unos_number()
+    matches = [elem for elem in trening if elem["min"] >= minut]
+    print(f"Obrisan je {len(trening) - len(matches)} treninga")
+    save_trening(matches, "test.txt")
 
 def meni():
     read_trening()
@@ -130,11 +154,11 @@ def meni():
         elif izbor == "3":
             statistika_clan()
         elif izbor == "4":
-            pass
+            pretrag()
         elif izbor == "5":
-            pass
+            delete()
         elif izbor.lower() == "x":
-            save_trening("test.txt")
+            save_trening(trening, "test.txt")
             print("Izlaz iz programa.")
             break
         else:
