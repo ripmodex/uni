@@ -1,0 +1,12 @@
+Ana Ilić|03.11.2025.|kardio|45|380.5
+Marko Jović|03.11.2025.|snaga|60|420.0
+Jelena Popović|04.11.2025.|crossfit|50|190.0
+Ana Ilić|05.11.2025.|snaga|55|400.0
+Petar Nikolić|05.11.2025.|kardio|30|260.4
+Marko Jović|07.11.2025.|kardio|25|210.0
+Ana Ilić|10.11.2025.|CrossFit|60|230.0
+Jelena Popović|12.11.2025.|kardio|40|330.0
+Marko Jović|12.12.2025.|snaga|70|505.0
+Petar Nikolić|15.12.2025.|snaga|20|150.0
+ana ilić|18.12.2025.|KARDIO|35|301.5
+Boti Ozii|20.12.2025.|snaga|50|320

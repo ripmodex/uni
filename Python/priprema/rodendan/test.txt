@@ -1,0 +1,11 @@
+Marko Petrović|16.12.1998|True
+Ana Kovačević|18.12.2001|True
+Anamarija Nikolić|22.12.1999|False
+Luka Jovanović|05.01.2000|True
+Milica Đorđević|14.02.2002|True
+Stefan Ilić|18.12.1997|False
+Jovana Stojanović|03.05.2001|True
+Nikola Babić|29.08.1996|False
+Bob Law|18.12.2026|True
+Rob Gol|17.12.2007|True
+Boti|20.02.2008|True
