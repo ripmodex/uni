@@ -6,5 +6,6 @@ Milica Đorđević|14.02.2002|True
 Stefan Ilić|18.12.1997|False
 Jovana Stojanović|03.05.2001|True
 Nikola Babić|29.08.1996|False
-Bob Law|16.12.2000|True
+Bob Law|18.12.2002|True
 Rob Gol|17.12.2007|True
+Boti Ozi|20.02.2008|True

@@ -16,7 +16,7 @@ def read_rodendani(filename="rodendani.txt"):
             rodendan = {
                 "ime": tmp[0],
                 "date": datum,
-                "podsetnik": bool(tmp[2]),
+                "podsetnik": tmp[2],
             }
             rodendani.append(rodendan)
 
@@ -42,9 +42,9 @@ def unos_podsetnik():
         podsetnik = input("Podsetnik (Da/Ne):")
         match podsetnik:
             case "Da"|"da":
-                return True
+                return "True"
             case "Ne"|"ne":
-                return False
+                return "False"
             case _ :
                 print("Greska. Nemamo ovaj opciju, samo Da ili Ne")
 
@@ -72,11 +72,11 @@ def search_rodendani():
     global rodendani
     if is_empty(rodendani):
         print("Prazan je, nemamo rodendani")
-        return []
+        return
     while True:
         ans = input("""
         ***** Pretrag *****
-        1) Pretrag po Ime
+        1) Pretrag po Ime (ceo)
         2) Pretrag po Datum
         3) Pretrag po Podsetnik
         >>""")
@@ -85,28 +85,25 @@ def search_rodendani():
         match ans:
             case "1":
                 ime = unos_ime()
-                print_header(rodendan_header)
                 for elem in rodendani:
                     if elem["ime"] == ime:
                         matches.append(elem)
-                        print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
-                return matches
+                list_print_rodendan(matches)
+                return
             case "2":
                 datum = unos_datum()
-                print_header(rodendan_header)
                 for elem in rodendani:
-                    if elem["datum"] == datum:
+                    if elem["date"] == datum:
                         matches.append(elem)
-                        print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
-                return matches
+                list_print_rodendan(matches)
+                return
             case "3":
                 podsetnik = unos_podsetnik()
-                print_header(rodendan_header)
                 for elem in rodendani:
                     if elem["podsetnik"] == podsetnik:
                         matches.append(elem)
-                        print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
-                return matches
+                list_print_rodendan(matches)
+                return
             case _:
                 print("Greska. Nemamo ovaj opciju")
                 continue
@@ -120,20 +117,21 @@ def print_rodendan_by_name():
     print_header(rodendan_header)
     for elem in rodendani:
         if not (elem["ime"].find(ime) == -1):
-            print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
+            print(f"{elem["ime"]:<30}{elem["date"].strftime("%d.%m.%Y"):<12}{str(elem["podsetnik"]):<6}")
 
-def list_print_rodendan():
-    global rodendani
-    if is_empty(rodendani):
+def list_print_rodendan(lista):
+    if is_empty(lista):
         print("Prazan je rodendani")
         return
-    print_header(rodendan_header)
-    for i in range(len(rodendani)):
-        print(f"{i+1}) {rodendani[i]["ime"]:<30}{rodendani[i]["date"]:<12}{rodendani[i]["podsetnik"]:<6}")
+    header = f"{"ID":<5}{"Ime":<30}{"Datum":<12}{"Podsetnik":<6}"
+    print_header(header)
+    for i in range(len(lista)):
+        ind = f"{i+1})"
+        print(f"{ind:<5}{lista[i]["ime"]:<30}{lista[i]["date"].strftime("%d.%m.%Y"):<12}{str(lista[i]["podsetnik"]):<6}")
 
 def change_rodendan():
     global rodendani
-    list_print_rodendan()
+    list_print_rodendan(rodendani)
     try:
         ind = int(input("Odaberi jedan: "))
         if ind > len(rodendani) or ind <= 0:
@@ -147,7 +145,7 @@ def change_rodendan():
 
 def delete_rodendan():
     global rodendani
-    list_print_rodendan()
+    list_print_rodendan(rodendani)
     try:
         ind = int(input("Odaberi jedan: "))
         if ind > len(rodendani) or ind <= 0:
@@ -164,34 +162,57 @@ def future_period():
         print("Prazan je rodendani")
         return
     while True:
-        try:
-            ans = int(input("Koliko dana zelis da vidis: "))
-            break
-        except ValueError:
-            print("Treba biti jedan ceo broj")
-    danas = date.datetime.now()
-    futurn = danas + timedelta(days=ans)    # hozzaadunk egy n-szamot a timedelta-val
+        ans = input("""
+        ***** Sledeci period *****
+        1) 3 dana
+        2) 7 dana
+        3) 30 dana
+        >>""")
+
+        match ans:
+            case "1":
+                ans = 3
+                break
+            case "2":
+                ans = 7
+                break
+            case "3":
+                ans = 30
+                break
+            case _ :
+                print("Greska. Nemamo ovaj opcija")
+                continue
+
+    danas = date.date.today()   # ez a mai datuomot adja vissza es nem adja melle az orat
+    futurn = danas + timedelta(days=int(ans))    # hozzaadunk egy n-szamot a timedelta-val
     print_header(rodendan_header)
     for elem in rodendani:
-        if elem["date"] <= futurn:
-            print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
+        rod = elem["date"].date()
+        kovetkezo = rod.replace(year=danas.year)    # meg nezzuk hogy a szulinap az idei evben volt-e mar vagy nem
+        if kovetkezo < danas:                       # es ha volt mar akkor adunk ra egy evet, hogy akkor lehet az ev elejen van es fasza
+            kovetkezo = kovetkezo.replace(year=danas.year+1)
+
+        if danas <= kovetkezo <= futurn :   # itt nezzuk meg hogy matol nagyobb v egyenlo es a jovotol ez a datum
+            print(f"{elem["ime"]:<30}{elem["date"].strftime("%d.%m.%Y"):<12}{str(elem["podsetnik"]):<6}")
 
 def danas_rodendan():
     global rodendani
     if is_empty(rodendani):
         print("Prazan je rodendani")
         return
-    danas = date.datetime.now()
+    danas = date.date.today()
     print_header(rodendan_header)
     for elem in rodendani:
-        if elem["date"] == danas:
-            print(f"{elem["ime"]:<30}{elem["date"]:<12}{elem["podsetnik"]:<6}")
+        if elem["date"].month == danas.month and elem["date"].day == danas.day:
+            print(f"{elem["ime"]:<30}{elem["date"].strftime("%d.%m.%Y"):<12}{str(elem["podsetnik"]):<6}")
+            # kell string -> format -> time
+            # meg kell az elem ele string hogy True-t irjon ki es ne szamot
 
 def save_rodendani(filename="rodendani.txt"):
     global rodendani
     with open(filename, "w", encoding="utf-8") as file:
         for elem in rodendani:
-            txt = f"{elem["ime"]}|{elem["date"]}|{elem["podsetnik"]}\n"
+            txt = f"{elem["ime"]}|{elem["date"].strftime("%d.%m.%Y")}|{elem["podsetnik"]}\n"
             file.write(txt)
 
 def menu_rodendani():
@@ -200,11 +221,12 @@ def menu_rodendani():
         ans = input("""
         1) Unos rodendani
         2) Pretrag rodendani
-        3) Ispisati sve rodendani
+        3) Pretrag rodendani (ne treba ceo ime)
         4) Izmena rodendani
         5) Brisanje rodendani
         6) Sledeci periodi rodendani
         7) Danasnji rodendan
+        8) Ispisati sve rodendani
         X) Exit (cuvamo podaci)
         >>""")
 
@@ -226,14 +248,16 @@ def menu_rodendani():
                 future_period()
             case "7":
                 danas_rodendan()
+            case "8":
+                list_print_rodendan(rodendani)
             case _ :
                 print("Greska. Nemamo ovaj opcija")
                 continue
 
-
 if __name__ == "__main__":
     menu_rodendani()
 
-# a kiirasok mind gatyak lehet nem kellett volna formatalni, majd azt nezd at, meg sok helyen nem felel meg az adat mentese
-# pl amikor mented vissza fileba a datumot elvileg stringkent kell visszaadni, meg a booleannal is valamit kezdj
-# lehet az is siman csak a format miatt ilyen, mindegy ez mar kiiras, igazabol nem kell mindig formatalni akkor is amikor nem kell
+# na mostmar jok, csak a sledeci periodot nem tudtad magad megcsinalni, de mostmar van rola tapasztalatod
+# na meg egy ket feladatot megcsinalsz es fasza lesz, menni fog majd csak oda kell figyelned amit mondtam
+# ne komplikald tul, csak akkor csinalj amiko quality of life upgrade lenne, es nagyon adja magat
+# menni fog hiszed benned, nyomod Boti!!!
