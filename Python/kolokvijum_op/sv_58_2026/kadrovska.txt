@@ -1,0 +1,17 @@
+Pera|Perić|06:44|15:10|Novosadskog sajma 54
+Milorad|Jovičić|08:17|14:54|Novosadskog sajma 54
+Siniša|Milić|06:58|15:17|Sremska 14
+Pera|Perić|07:00|15:30|Novosadskog sajma 54
+Milorad|Jovičić|09:11|12:45|Novosadskog sajma 54
+Siniša|Milić|07:00|15:00|Sremska 14
+Pera|Perić|06:34|17:32|Novosadskog sajma 54
+Siniša|Milić|06:48|15:02|Sremska 14
+Milorad|Jovičić|09:00|14:00|Novosadskog sajma 54
+Pera|Perić|07:01|15:05|Novosadskog sajma 54
+Siniša|Milić|06:53|15:04|Sremska 14
+Milorad|Jovičić|07:45|16:05|Novosadskog sajma 54
+Pera|Perić|06:11|14:45|Novosadskog sajma 54
+Siniša|Milić|07:00|14:13|Sremska 14
+Milorad|Jovičić|08:11|14:23|Novosadskog sajma 54
+Boti|Ozi|07:00|15:00|Novosadskog sajma 54
+Boti|Ozi|07:02|15:15|Novosadskog sajma 54
