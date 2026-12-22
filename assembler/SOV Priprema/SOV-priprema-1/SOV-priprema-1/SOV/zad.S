@@ -23,21 +23,28 @@
 	#prompt: .ascii "1 -1 +2 -2 -3 3\n"
 	prompt_len: .long 0
 	
-	aritmetika_pos: .ascii "Veca je aritmeticka sredina negativnih brojeva!\n\0"
+# szmotyo felcserelted a szovegeket, ahol positive kellett volna ott negativat es vissza irtad ki xd
+	aritmetika_pos: .ascii "Veca je aritmeticka sredina pozitivnih brojeva!\n\0"
 	aritmetika_pos_len = . - aritmetika_pos
 	
-	aritmetika_neg: .ascii "Veca je aritmeticka sredina pozitivnih brojeva!\n\0"
+	aritmetika_neg: .ascii "Veca je aritmeticka sredina negativnih brojeva!\n\0"
 	aritmetika_neg_len = . - aritmetika_neg
 	
 	aritmetika_isto: .ascii "Iste su aritmeticke sredine pozitivnih i negativnih brojeva!\n\0"
 	aritmetika_isto_len = . - aritmetika_isto
+	
+	prekoracenje: .ascii "Prekoracenje!\n\0"
+	prekoracenje_len = . - prekoracenje
+	
+	operand: .ascii "Neodgovarajuci operand!\n\0"
+	operand_len = . - operand
 	
 	gresrez: .ascii "Rezultat greske je: \0"
 	gresrez_len = . - gresrez
 	
 	greska: .ascii "0\0"
 	greska_len = . - greska
-
+	
 .section .text
 .global main
 main:
@@ -93,11 +100,13 @@ konverzija:
 	
 	xorl %edx, %edx
 	mull %ebx
+	jc prekorecenje
 	
 	movb (%edi), %dl
 	subb $'0', %dl
 	
 	addl %edx, %eax
+	jc prekorecenje
 	
 	cmpl $1, predznak
 	je minus
@@ -107,14 +116,19 @@ konverzija:
 	
 next:
 	cmpb $32, 1(%edi)	# itt is byte-ot kell nezni !!!!
-	je nextnumb
+	je nextnumb		# kovi char ures hely-e
+	
+	cmpb $0, 1(%edi)	# a kovi char a vege-e
+	je krajstring
 	
 	incl %edi		# elvileg itt kell a koviszamot atalakitani de nem tuti ez
 	jmp petlja
 	
 minus:
-	negl %eax
-	addl %eax, negative
+	movl %eax, %ecx		# az akkumulator csak pozitiv szamokat gyujt, szoval az akkumulator mindig absolute, es akkor lesz negativ amikor a kent kell kezelni
+	negl %ecx		# es egy masik tmp registert negalunk es adunk hozza
+	jo prekorecenje
+	addl %ecx, negative
 	incl neglen
 	jmp next
 
@@ -136,8 +150,59 @@ negativepredznak:
 	
 znakgreska:
 	movl $2, %edi	# majd itt kell kilepni
-	jmp end	
 	
+	movl $4, %eax			# write operand
+	movl $1, %ebx
+	movl $operand, %ecx
+	movl $operand_len, %edx
+	int $0x80
+	
+	movl $4, %eax			# write gresrez
+	movl $1, %ebx
+	movl $gresrez, %ecx
+	movl $gresrez_len, %edx
+	int $0x80
+	
+	movl $greska, %eax
+	movl %edi, %edx
+	addb $'0', %dl
+	movb %dl, (%eax)
+	
+	movl $4, %eax			# write greska value in string
+	movl $1, %ebx
+	movl $greska, %ecx
+	movl $greska_len, %edx
+	int $0x80
+	
+	jmp end
+	
+prekorecenje:
+	movl $1, %edi
+	
+	movl $4, %eax			# write prekoracenje
+	movl $1, %ebx
+	movl $prekoracenje, %ecx
+	movl $prekoracenje_len, %edx
+	int $0x80
+	
+	movl $4, %eax			# write gresrez
+	movl $1, %ebx
+	movl $gresrez, %ecx
+	movl $gresrez_len, %edx
+	int $0x80
+	
+	movl $greska, %eax
+	movl %edi, %edx
+	addb $'0', %dl
+	movb %dl, (%eax)
+	
+	movl $4, %eax			# greska value in string
+	movl $1, %ebx
+	movl $greska, %ecx
+	movl $greska_len, %edx
+	int $0x80
+	
+	jmp end
 	
 krajstring:
 	xorl %edx, %edx
@@ -153,6 +218,7 @@ krajstring:
 	xorl %edx, %edx
 	movl negative, %eax
 	negl %eax
+	jo prekorecenje
 	divl neglen
 	
 	addl %edx, %eax
@@ -165,7 +231,6 @@ krajstring:
 	je equal
 	ja negative_bigger
 	jb positive_bigger
-	
 	
 equal:
 	movl $4, %eax			# write aritmetika isto
@@ -253,7 +318,7 @@ positive_bigger:
 		
 end:
 	movl $1, %eax
-	movl %edi, %ebx	# meg tortenhet hogy itt valamit vissza kell kuldeni
+	movl $0, %ebx	# meg tortenhet hogy itt valamit vissza kell kuldeni
 	int $0x80
 
 
